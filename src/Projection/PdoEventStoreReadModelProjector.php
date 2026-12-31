@@ -509,6 +509,7 @@ EOT;
         $singleHandler = null !== $this->handler;
 
         $this->isStopped = false;
+        $loadedEvents = 0;
 
         try {
             do {
