@@ -674,4 +674,31 @@ abstract class AbstractPdoEventStoreReadModelProjectorTestCase extends AbstractE
         $this->assertEquals(ProjectionStatus::RUNNING(), $projectionManager->fetchProjectionStatus('test_projection'));
         $this->assertNull($this->connection->query("select locked_until from projections where name = 'test_projection'")->fetch(PDO::FETCH_COLUMN));
     }
+
+    #[Test]
+    public function it_releases_lock_when_read_model_init_fails(): void
+    {
+        $readModel = new class() extends ReadModelMock {
+            public function init(): void
+            {
+                throw new \RuntimeException('init failed');
+            }
+        };
+
+        $projection = $this->projectionManager->createReadModelProjection('test_projection', $readModel);
+
+        $projection
+            ->fromStream('user-345')
+            ->whenAny(function (array $state, Message $event): void {
+            });
+
+        try {
+            $projection->run(false);
+            $this->fail('No exception was thrown');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('init failed', $e->getMessage());
+        }
+
+        $this->assertNull($this->connection->query("select locked_until from projections where name = 'test_projection'")->fetch(PDO::FETCH_COLUMN));
+    }
 }

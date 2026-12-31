@@ -499,19 +499,20 @@ EOT;
 
         $this->acquireLock();
 
-        if (! $this->readModel->isInitialized()) {
-            $this->readModel->init();
-        }
-
-        $this->prepareStreamPositions();
-        $this->load();
-
-        $singleHandler = null !== $this->handler;
-
-        $this->isStopped = false;
         $loadedEvents = 0;
 
         try {
+            if (! $this->readModel->isInitialized()) {
+                $this->readModel->init();
+            }
+
+            $this->prepareStreamPositions();
+            $this->load();
+
+            $singleHandler = null !== $this->handler;
+
+            $this->isStopped = false;
+
             do {
                 $eventStreams = [];
                 $streamEvents = []; // free up memory from PDO statement

@@ -24,6 +24,7 @@ use Prooph\EventStore\EventStore;
 use Prooph\EventStore\EventStoreDecorator;
 use Prooph\EventStore\Exception\InvalidArgumentException;
 use Prooph\EventStore\Exception\StreamExistsAlready;
+use Prooph\EventStore\Pdo\Exception\RuntimeException;
 use Prooph\EventStore\Pdo\Projection\GapDetection;
 use Prooph\EventStore\Pdo\Projection\PdoEventStoreProjector;
 use Prooph\EventStore\Projection\Projector;
@@ -633,6 +634,28 @@ abstract class AbstractPdoEventStoreProjectorTestCase extends AbstractEventStore
         $parallelConnection->rollBack();
 
         $this->assertFalse($gapDetection->isRetrying());
+    }
+
+    #[Test]
+    public function it_releases_lock_when_stream_positions_cannot_be_prepared(): void
+    {
+        $this->connection->exec('DROP TABLE event_streams');
+
+        $projection = $this->projectionManager->createProjection('test_projection');
+
+        $projection
+            ->fromAll()
+            ->whenAny(function (array $state, Message $event): void {
+            });
+
+        try {
+            $projection->run(false);
+            $this->fail('No exception was thrown');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('event_streams', $e->getMessage());
+        }
+
+        $this->assertNull($this->connection->query("select locked_until from projections where name = 'test_projection'")->fetch(PDO::FETCH_COLUMN));
     }
 
     protected function prepareEventStreamWithOneEvent(string $name, ?DateTimeImmutable $createdAt = null): void
