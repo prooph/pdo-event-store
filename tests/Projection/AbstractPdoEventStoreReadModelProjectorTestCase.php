@@ -277,8 +277,6 @@ abstract class AbstractPdoEventStoreReadModelProjectorTestCase extends AbstractE
 
         $shouldUpdateLock = new ReflectionMethod(PdoEventStoreReadModelProjector::class, 'shouldUpdateLock');
 
-        $shouldUpdateLock->setAccessible(true);
-
         $projector = $projectorRef->newInstanceWithoutConstructor();
 
         $this->assertTrue($shouldUpdateLock->invoke($projector, new DateTimeImmutable('now', new DateTimeZone('UTC'))));
@@ -291,18 +289,14 @@ abstract class AbstractPdoEventStoreReadModelProjectorTestCase extends AbstractE
 
         $shouldUpdateLock = new ReflectionMethod(PdoEventStoreReadModelProjector::class, 'shouldUpdateLock');
 
-        $shouldUpdateLock->setAccessible(true);
-
         $projector = $projectorRef->newInstanceWithoutConstructor();
 
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
         $lastLockUpdateProp = $projectorRef->getProperty('lastLockUpdate');
-        $lastLockUpdateProp->setAccessible(true);
         $lastLockUpdateProp->setValue($projector, $now);
 
         $updateLockThresholdProp = $projectorRef->getProperty('updateLockThreshold');
-        $updateLockThresholdProp->setAccessible(true);
         $updateLockThresholdProp->setValue($projector, 0);
 
         $this->assertTrue($shouldUpdateLock->invoke($projector, $now));
@@ -315,18 +309,14 @@ abstract class AbstractPdoEventStoreReadModelProjectorTestCase extends AbstractE
 
         $shouldUpdateLock = new ReflectionMethod(PdoEventStoreReadModelProjector::class, 'shouldUpdateLock');
 
-        $shouldUpdateLock->setAccessible(true);
-
         $projector = $projectorRef->newInstanceWithoutConstructor();
 
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
         $lastLockUpdateProp = $projectorRef->getProperty('lastLockUpdate');
-        $lastLockUpdateProp->setAccessible(true);
         $lastLockUpdateProp->setValue($projector, TestUtil::subMilliseconds($now, 800));
 
         $updateLockThresholdProp = $projectorRef->getProperty('updateLockThreshold');
-        $updateLockThresholdProp->setAccessible(true);
         $updateLockThresholdProp->setValue($projector, 500);
 
         $this->assertTrue($shouldUpdateLock->invoke($projector, $now));
@@ -339,18 +329,14 @@ abstract class AbstractPdoEventStoreReadModelProjectorTestCase extends AbstractE
 
         $shouldUpdateLock = new ReflectionMethod(PdoEventStoreReadModelProjector::class, 'shouldUpdateLock');
 
-        $shouldUpdateLock->setAccessible(true);
-
         $projector = $projectorRef->newInstanceWithoutConstructor();
 
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
         $lastLockUpdateProp = $projectorRef->getProperty('lastLockUpdate');
-        $lastLockUpdateProp->setAccessible(true);
         $lastLockUpdateProp->setValue($projector, TestUtil::subMilliseconds($now, 300));
 
         $updateLockThresholdProp = $projectorRef->getProperty('updateLockThreshold');
-        $updateLockThresholdProp->setAccessible(true);
         $updateLockThresholdProp->setValue($projector, 500);
 
         $this->assertFalse($shouldUpdateLock->invoke($projector, $now));
