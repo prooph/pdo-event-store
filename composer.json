@@ -27,7 +27,6 @@
         "phpunit/phpunit": "^10.0",
         "phpspec/prophecy": "^1.9",
         "phpspec/prophecy-phpunit": "^2.0",
-        "prooph/bookdown-template": "^0.2.3",
         "psr/container": "^1.0",
         "php-coveralls/php-coveralls": "^2.7",
         "prooph/php-cs-fixer-config": "^0.7.0"
