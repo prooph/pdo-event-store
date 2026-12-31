@@ -539,14 +539,14 @@ EOT;
 
         $this->acquireLock();
 
-        $this->prepareStreamPositions();
-        $this->load();
-
-        $singleHandler = null !== $this->handler;
-
-        $this->isStopped = false;
-
         try {
+            $this->prepareStreamPositions();
+            $this->load();
+
+            $singleHandler = null !== $this->handler;
+
+            $this->isStopped = false;
+
             do {
                 $eventStreams = [];
                 $streamEvents = []; // free up memory from PDO statement
